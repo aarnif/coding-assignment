@@ -1,4 +1,4 @@
-"""Mock assignment data for Reflector, version 1."""
+"""Mock assignment data for Reflector."""
 
 ASSIGNMENTS = [
     {
