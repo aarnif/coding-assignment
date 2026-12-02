@@ -1,0 +1,15 @@
+{% extends "layout.html" %} {% block body %}
+<ul class="assignments">
+  {% for assignment in assignments %} {% set label = status(assignment) %}
+  <li>
+    <a class="assignment" href="/assignments/{{ assignment.id }}">
+      <div>
+        <h2>{{ assignment.title }}</h2>
+        <p class="course">{{ assignment.course }}</p>
+      </div>
+      <span class="tag tag-{{ label | lower | replace(' ', '-') }}">{{ label }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
