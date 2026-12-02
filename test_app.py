@@ -15,3 +15,14 @@ class HomeTest(unittest.TestCase):
         self.assertEqual(status(ASSIGNMENTS[0]), "Not submitted")
         self.assertEqual(status({"submission": {"text": "essay", "answers": None}}), "Reflection not answered")
         self.assertEqual(status({"submission": {"text": "essay", "answers": ["a", "b", "c"]}}), "Grade pending")
+
+
+class AssignmentPageTest(unittest.TestCase):
+    def test_shows_the_title_and_task(self):
+        for assignment in ASSIGNMENTS:
+            html = app.test_client().get(f"/assignments/{assignment['id']}").get_data(as_text=True)
+            self.assertIn(f"<h1>{assignment['title']}</h1>", html)
+            self.assertIn(assignment["task"], html)
+
+    def test_unknown_assignment_is_not_found(self):
+        self.assertEqual(app.test_client().get("/assignments/999").status_code, 404)

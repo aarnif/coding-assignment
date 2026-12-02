@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, abort, render_template
 
 from data import ASSIGNMENTS
 
@@ -17,3 +17,11 @@ def status(assignment):
 @app.route("/")
 def index():
     return render_template("index.html", assignments=ASSIGNMENTS, status=status)
+
+
+@app.route("/assignments/<int:assignment_id>")
+def assignment_page(assignment_id):
+    for assignment in ASSIGNMENTS:
+        if assignment["id"] == assignment_id:
+            return render_template("assignment.html", assignment=assignment)
+    abort(404)
