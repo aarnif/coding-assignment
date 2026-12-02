@@ -1,0 +1,116 @@
+/* Colors from Tailwind CSS v4's default palette: https://tailwindcss.com/docs/colors */
+:root {
+  --color-title-text: oklch(20.8% 0.042 265.755); /* slate-900 */
+  --color-body-text: oklch(37.2% 0.044 257.287); /* slate-700 */
+
+  --color-page-background: #fff; /* white */
+  --color-stripe-background: oklch(96.8% 0.007 247.896); /* slate-100 */
+  --color-hover-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+
+  --color-danger-background: oklch(93.6% 0.032 17.717); /* red-100 */
+  --color-danger-text: oklch(44.4% 0.177 26.899); /* red-800 */
+  --color-warning-background: oklch(97.3% 0.071 103.193); /* yellow-100 */
+  --color-warning-text: oklch(47.6% 0.114 61.907); /* yellow-800 */
+  --color-success-background: oklch(96.2% 0.044 156.743); /* green-100 */
+  --color-success-text: oklch(44.8% 0.119 151.328); /* green-800 */
+}
+
+body {
+  margin: 0;
+  background: var(--color-page-background);
+  color: var(--color-body-text);
+  font-family: "Inter", sans-serif;
+}
+
+header,
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.logo {
+  display: inline-block;
+  margin: 0.83em 0;
+  color: var(--color-title-text);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+h1 {
+  margin: 16px 0;
+  color: var(--color-title-text);
+  font-family: "Archivo Black", sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.assignments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assignments li:nth-child(even) {
+  border-radius: 8px;
+  background: var(--color-stripe-background);
+}
+
+.assignment {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.assignment:hover,
+.assignment:focus-visible {
+  background: var(--color-hover-background);
+}
+
+.assignment h2 {
+  margin: 0;
+  color: var(--color-title-text);
+  font-family: "Archivo Black", sans-serif;
+  font-size: 18.72px;
+  font-weight: 400;
+}
+
+.course {
+  margin: 0;
+  padding: 4px 0 16px;
+  font-style: italic;
+}
+
+.tag {
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tag-not-submitted {
+  background: var(--color-danger-background);
+  color: var(--color-danger-text);
+}
+
+.tag-reflection-not-answered {
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+}
+
+.tag-grade-pending {
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+}
