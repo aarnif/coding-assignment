@@ -1,4 +1,5 @@
 {% extends "layout.html" %} {% block body %}
+<h1>Assignments</h1>
 <ul class="assignments">
   {% for assignment in assignments %} {% set label = status(assignment) %}
   <li>
