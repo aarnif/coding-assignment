@@ -6,6 +6,18 @@
   --color-page-background: #fff; /* white */
   --color-stripe-background: oklch(96.8% 0.007 247.896); /* slate-100 */
   --color-hover-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+  --color-field-background: oklch(96.8% 0.007 247.896); /* slate-100 */
+  --color-field-border: oklch(86.9% 0.022 252.894); /* slate-300 */
+  --color-field-focus-border: oklch(54.6% 0.245 262.881); /* blue-600 */
+
+  --color-primary-background: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-primary-hover-background: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --color-primary-shadow: oklch(28.2% 0.091 267.935); /* blue-950 */
+  --color-primary-text: oklch(98.4% 0.003 247.858); /* slate-50 */
+  --color-secondary-background: oklch(96.8% 0.007 247.896); /* slate-100 */
+  --color-secondary-hover-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+  --color-secondary-shadow: oklch(12.9% 0.042 264.695); /* slate-950 */
+  --color-secondary-text: oklch(20.8% 0.042 265.755); /* slate-900 */
 
   --color-danger-background: oklch(93.6% 0.032 17.717); /* red-100 */
   --color-danger-text: oklch(44.4% 0.177 26.899); /* red-800 */
@@ -96,6 +108,90 @@ h1 {
   margin: 0;
   line-height: 1.5;
   white-space: pre-line;
+}
+
+form {
+  margin-top: 8px; /* the Auto fill button is 16px taller than the label, so the label still starts 24px below the task */
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+label {
+  color: var(--color-title-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid var(--color-field-border);
+  border-radius: 10px;
+  background: var(--color-field-background);
+  color: inherit;
+  font: inherit;
+  line-height: 24px;
+  resize: vertical;
+  transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+textarea:focus {
+  border-color: var(--color-field-focus-border);
+  outline: none;
+}
+
+.buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.button {
+  padding: 12px 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-primary-background);
+  box-shadow: 3px 3px 0 var(--color-primary-shadow);
+  color: var(--color-primary-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 24px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.button:hover {
+  background: var(--color-primary-hover-background);
+}
+
+.button:active {
+  box-shadow: none;
+  translate: 3px 3px;
+}
+
+.button-secondary {
+  background: var(--color-secondary-background);
+  box-shadow: 3px 3px 0 var(--color-secondary-shadow);
+  color: var(--color-secondary-text);
+}
+
+.button-secondary:hover {
+  background: var(--color-secondary-hover-background);
+}
+
+.button-small {
+  padding: 6px 16px;
+  font-size: 14px;
 }
 
 .tag {

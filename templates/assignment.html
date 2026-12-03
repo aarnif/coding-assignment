@@ -4,4 +4,15 @@
 <h1>{{ assignment.title }}</h1>
 <p class="course">{{ assignment.course }}</p>
 <p class="task">{{ assignment.task }}</p>
+<form method="post" action="/assignments/{{ assignment.id }}/submit">
+  <div class="label-row">
+    <label for="text">Your answer</label>
+    <a class="button button-secondary button-small" href="?sample_answer">Sample answer</a>
+  </div>
+  <textarea id="text" name="text" rows="12" required>{{ text }}</textarea>
+  <div class="buttons">
+    <button class="button" type="submit">Submit</button>
+    <a class="button button-secondary" href="/">Cancel</a>
+  </div>
+</form>
 {% endblock %}

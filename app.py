@@ -1,4 +1,4 @@
-from flask import Flask, abort, render_template
+from flask import Flask, abort, render_template, request
 
 from data import ASSIGNMENTS
 
@@ -23,5 +23,6 @@ def index():
 def assignment_page(assignment_id):
     for assignment in ASSIGNMENTS:
         if assignment["id"] == assignment_id:
-            return render_template("assignment.html", assignment=assignment)
+            text = assignment["sample_answer"] if "sample_answer" in request.args else ""
+            return render_template("assignment.html", assignment=assignment, text=text)
     abort(404)

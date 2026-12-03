@@ -1,5 +1,7 @@
 import unittest
 
+from markupsafe import escape
+
 from app import app, status
 from data import ASSIGNMENTS
 
@@ -23,6 +25,17 @@ class AssignmentPageTest(unittest.TestCase):
             html = app.test_client().get(f"/assignments/{assignment['id']}").get_data(as_text=True)
             self.assertIn(f"<h1>{assignment['title']}</h1>", html)
             self.assertIn(assignment["task"], html)
+
+    def test_shows_the_submission_form(self):
+        html = app.test_client().get("/assignments/1").get_data(as_text=True)
+        self.assertIn('action="/assignments/1/submit"', html)
+        self.assertIn('name="text"', html)
+
+    def test_sample_link_fills_in_the_answer(self):
+        sample = str(escape(ASSIGNMENTS[0]["sample_answer"]))
+        client = app.test_client()
+        self.assertNotIn(sample, client.get("/assignments/1").get_data(as_text=True))
+        self.assertIn(sample, client.get("/assignments/1?sample_answer").get_data(as_text=True))
 
     def test_unknown_assignment_is_not_found(self):
         self.assertEqual(app.test_client().get("/assignments/999").status_code, 404)
