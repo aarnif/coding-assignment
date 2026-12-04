@@ -38,11 +38,11 @@ body {
   font-family: "Inter", sans-serif;
 }
 
+/* A set width, because in the chat page's flex column auto margins would otherwise shrink these to fit their content */
 header,
 main {
-  max-width: 1000px;
+  width: min(1000px, 100% - 32px);
   margin: 0 auto;
-  padding: 0 16px;
 }
 
 .logo {
@@ -226,15 +226,46 @@ textarea:focus {
   color: var(--color-success-text);
 }
 
+/* On the chat page, the page fits the window and only the thread scrolls. */
+body:has(.thread) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+body:has(.thread) main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%; /* spans the window, so the thread's scroll bar sits at the window's right edge */
+  min-height: 0; /* lets main, and the thread in it, shrink to fit the window */
+}
+
+/* The side padding keeps the content in the header's 1000px column. On the thread it sits inside the scroll area,
+   so the messages stay in the column while the scroll bar is at the window's edge. */
+body:has(.thread) main > * {
+  padding-inline: max(16px, (100% - 1000px) / 2);
+}
+
+/* column-reverse makes the thread start scrolled to the bottom, at the latest message, and stay there when Thinking…
+   turns into a question. With all messages in one child (.messages), their order stays the same. */
 .thread {
+  display: flex;
+  flex-direction: column-reverse;
+  min-height: 160px; /* in a short window the whole page scrolls instead of squeezing the thread */
+  margin-top: 32px;
+  overflow-y: auto;
+}
+
+.messages {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding-top: 32px;
 }
 
 .answer-form {
   margin-top: 32px;
+  padding-bottom: 32px; /* the chat page ends at the window's bottom edge, so the buttons need space below them */
 }
 
 .answer-form fieldset {
