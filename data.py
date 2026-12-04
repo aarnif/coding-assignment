@@ -28,7 +28,7 @@ ASSIGNMENTS = [
             "clear plan and regular posting, Instagram will increase engagement "
             "and bring more customers on weekdays."
         ),
-        "submission": {"text": None, "ai_questions": None, "answers": None},
+        "submission": {"text": None, "ai_questions": None, "answers": []},
     },
     {
         "id": 2,
@@ -52,7 +52,7 @@ ASSIGNMENTS = [
             "3. Kanban can be better when work comes in all the time, for example "
             "in a support team. Then it is hard to plan two weeks ahead."
         ),
-        "submission": {"text": None, "ai_questions": None, "answers": None},
+        "submission": {"text": None, "ai_questions": None, "answers": []},
     },
     {
         "id": 3,
@@ -89,6 +89,6 @@ ASSIGNMENTS = [
             "nowadays. The service will make older people more independent and "
             "less lonely."
         ),
-        "submission": {"text": None, "ai_questions": None, "answers": None},
+        "submission": {"text": None, "ai_questions": None, "answers": []},
     },
 ]

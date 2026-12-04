@@ -9,6 +9,7 @@ try {
   }
   const { question } = await response.json();
   thinking.textContent = `1. ${question}`;
+  document.querySelector("fieldset").disabled = false;
 } catch {
   thinking.textContent = "Couldn't prepare the questions. Reload the page to try again.";
 }

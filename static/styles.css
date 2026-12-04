@@ -221,7 +221,7 @@ textarea:focus {
   color: var(--color-warning-text);
 }
 
-.tag-grade-pending {
+.tag-waiting-for-review {
   background: var(--color-success-background);
   color: var(--color-success-text);
 }
@@ -233,8 +233,21 @@ textarea:focus {
   padding-top: 32px;
 }
 
-.thread + .buttons {
+.answer-form {
   margin-top: 32px;
+}
+
+.answer-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The answer box only works while a question is waiting for its answer. */
+.answer-form fieldset:disabled textarea,
+.answer-form fieldset:disabled button {
+  opacity: 0.5;
+  pointer-events: none; /* no hover or press effect on something that can't be used */
 }
 
 .message {
@@ -333,15 +346,15 @@ textarea:focus {
   }
 }
 
-/* Only a new thread animates. Once the questions are saved, return visits show the thread without animation. */
+/* Only new messages animate: a new thread, or an answer and the bot's reply. Return visits show the thread without animation. */
 @media (prefers-reduced-motion: no-preference) {
-  .thread-new .pop-in {
+  .message-new .pop-in {
     /* backwards keeps an element at the 0% frame, hidden, while it waits for its delay */
     animation: pop-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   }
 
-  /* The AI's bubble and avatar come in after the student's message, like a reply. */
-  .thread-new .message-received > .pop-in {
+  /* The bot's bubble and avatar come in after the student's message, like a reply. */
+  .message-new.message-received > .pop-in {
     animation-delay: 0.6s;
   }
 

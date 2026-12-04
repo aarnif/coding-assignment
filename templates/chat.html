@@ -2,19 +2,24 @@
 {% block title %}{{ assignment.title }} – Reflector{% endblock %}
 {% block body %}
 {% include "assignment_header.html" %}
-<div class="thread{% if not assignment.submission.ai_questions %} thread-new{% endif %}">
-  <div class="message message-sent">
+<div class="thread">
+  {% for sender, text in messages %}
+  {# A new thread pops in whole. After an answer, only the answer and the bot's reply pop in. #}
+  {% set new = assignment.submission.ai_questions is none or (answered and loop.revindex <= 2) %}
+  {% if sender == "student" %}
+  <div class="message message-sent{% if new %} message-new{% endif %}">
     <div class="bubble pop-in">
       <p class="sender">You</p>
-      <p class="bubble-text">{{ assignment.submission.text }}</p>
+      <p class="bubble-text">{{ text }}</p>
       <div class="tail"></div>
     </div>
   </div>
-  <div class="message message-received">
-    <div class="bubble pop-in" aria-live="polite">
+  {% else %}
+  <div class="message message-received{% if new %} message-new{% endif %}">
+    <div class="bubble pop-in"{% if not text %} aria-live="polite"{% endif %}>
       <p class="sender">Reflector Bot</p>
-      {% if assignment.submission.ai_questions %}
-      <p class="bubble-text">1. {{ assignment.submission.ai_questions[0] }}</p>
+      {% if text %}
+      <p class="bubble-text">{{ text }}</p>
       {% else %}
       <p class="bubble-text" id="thinking" data-url="/assignments/{{ assignment.id }}/questions">Thinking<span class="dots" aria-hidden="true">...</span></p>
       <script type="module" src="{{ url_for('static', filename='chat.js') }}"></script>
@@ -28,8 +33,26 @@
       </svg>
     </div>
   </div>
+  {% endif %}
+  {% endfor %}
 </div>
-<div class="buttons">
-  <a class="button button-secondary" href="/">Back to assignments</a>
-</div>
+<form class="answer-form" method="post" action="/assignments/{{ assignment.id }}/answers">
+  <fieldset{% if not answering %} disabled{% endif %}>
+    <div class="label-row">
+      <label for="answer">Your answer</label>
+    </div>
+    <textarea id="answer" name="answer" rows="4" required></textarea>
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <div class="buttons">
+      <button class="button" type="submit">Send answer</button>
+      <a class="button button-secondary" href="/">Back to assignments</a>
+    </div>
+  </fieldset>
+</form>
+{% if answered %}
+{# Removes ?answered from the address bar, so reloading the page doesn't pop the new messages in again #}
+<script>history.replaceState(null, "", location.pathname + location.hash);</script>
+{% endif %}
 {% endblock %}

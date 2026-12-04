@@ -3,6 +3,8 @@ from flask import Flask, abort, redirect, render_template, request
 from data import ASSIGNMENTS
 from ai import write_questions
 
+# Written by the app, not the model, so the last message needs no waiting.
+CLOSING_MESSAGE = "Thanks! Your work and answers are now waiting for your teacher's review."
 
 app = Flask(__name__)
 
@@ -11,9 +13,33 @@ def status(assignment):
     submission = assignment["submission"]
     if submission["text"] is None:
         return "Not submitted"
-    if submission["answers"] is None:
+    if len(submission["answers"]) < 3:
         return "Reflection not answered"
-    return "Grade pending"
+    return "Waiting for review"
+
+
+def waiting_for_answer(submission):
+    """Return True while a question is waiting for the student's answer."""
+    return submission["ai_questions"] is not None and len(submission["answers"]) < 3
+
+
+def chat_messages(submission):
+    """Return the thread as (sender, text) pairs. A bot message with no text is still being written."""
+    messages = [("student", submission["text"])]
+    if submission["ai_questions"] is None:
+        return messages + [("bot", None)]
+    for number, question in enumerate(submission["ai_questions"], start=1):
+        messages.append(("bot", f"{number}. {question}"))
+        if number > len(submission["answers"]):
+            return messages
+        messages.append(("student", submission["answers"][number - 1]))
+    return messages + [("bot", CLOSING_MESSAGE)]
+
+
+def chat_page(assignment, answered=False, error=None):
+    submission = assignment["submission"]
+    return render_template("chat.html", assignment=assignment, messages=chat_messages(submission),
+                           answering=waiting_for_answer(submission), answered=answered, error=error)
 
 
 def find_assignment(assignment_id):
@@ -34,7 +60,7 @@ def assignment_page(assignment_id):
     if assignment["submission"]["text"] is None:
         text = assignment["sample_answer"] if "sample_answer" in request.args else ""
         return render_template("assignment.html", assignment=assignment, text=text)
-    return render_template("chat.html", assignment=assignment)
+    return chat_page(assignment, answered="answered" in request.args)
 
 
 @app.post("/assignments/<int:assignment_id>/submit")
@@ -66,3 +92,17 @@ def prepare_questions(assignment_id):
             submission["ai_questions"] = questions
     # The questions are asked one at a time, so the page only gets the first.
     return {"question": submission["ai_questions"][0]}
+
+
+@app.post("/assignments/<int:assignment_id>/answers")
+def save_answer(assignment_id):
+    assignment = find_assignment(assignment_id)
+    submission = assignment["submission"]
+    if not waiting_for_answer(submission):
+        return redirect(f"/assignments/{assignment_id}")
+    text = request.form.get("answer", "").strip()
+    if not text:
+        return chat_page(assignment, error="Write your answer before sending.")
+    submission["answers"].append(text)
+    # ?answered makes the new messages pop in, and #answer scrolls down to them.
+    return redirect(f"/assignments/{assignment_id}?answered#answer")
