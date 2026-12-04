@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from markupsafe import escape
 
@@ -39,3 +40,62 @@ class AssignmentPageTest(unittest.TestCase):
 
     def test_unknown_assignment_is_not_found(self):
         self.assertEqual(app.test_client().get("/assignments/999").status_code, 404)
+
+
+QUESTIONS = ["First question?", "Second question?", "Third question?"]
+
+
+# patch.dict puts the submission back after each test, and the fake
+# write_questions keeps the tests from calling the model.
+@patch.dict(ASSIGNMENTS[0]["submission"])
+@patch("app.write_questions", return_value=QUESTIONS)
+class SubmitTest(unittest.TestCase):
+    def test_saves_the_text_and_shows_the_chat(self, write_questions):
+        client = app.test_client()
+        response = client.post("/assignments/1/submit", data={"text": " My essay "})
+        self.assertEqual(response.headers["Location"], "/assignments/1")
+        self.assertEqual(ASSIGNMENTS[0]["submission"]["text"], "My essay")
+        write_questions.assert_not_called()
+        html = client.get("/assignments/1").get_data(as_text=True)
+        self.assertIn("My essay", html)
+        self.assertIn('id="thinking"', html)
+        self.assertIn("thread-new", html)
+
+    def test_refuses_empty_text(self, write_questions):
+        response = app.test_client().post("/assignments/1/submit", data={"text": "   "})
+        self.assertIn('class="error"', response.get_data(as_text=True))
+        self.assertIsNone(ASSIGNMENTS[0]["submission"]["text"])
+
+    def test_second_submission_changes_nothing(self, write_questions):
+        client = app.test_client()
+        client.post("/assignments/1/submit", data={"text": "First"})
+        client.post("/assignments/1/submit", data={"text": "Second"})
+        self.assertEqual(ASSIGNMENTS[0]["submission"]["text"], "First")
+
+
+@patch.dict(ASSIGNMENTS[0]["submission"], text="My essay")
+@patch("app.write_questions", return_value=QUESTIONS)
+class QuestionsTest(unittest.TestCase):
+    def test_writes_the_questions_once(self, write_questions):
+        client = app.test_client()
+        for _ in range(2):
+            response = client.post("/assignments/1/questions")
+            self.assertEqual(response.get_json(), {"question": QUESTIONS[0]})
+        write_questions.assert_called_once_with(ASSIGNMENTS[0]["task"], "My essay")
+        self.assertEqual(ASSIGNMENTS[0]["submission"]["ai_questions"], QUESTIONS)
+        html = client.get("/assignments/1").get_data(as_text=True)
+        self.assertIn(QUESTIONS[0], html)
+        self.assertNotIn(QUESTIONS[1], html)
+        self.assertNotIn("thread-new", html)
+
+    def test_model_failure_saves_nothing(self, write_questions):
+        write_questions.side_effect = OSError("timed out")
+        with self.assertLogs(app.logger, "ERROR"):
+            response = app.test_client().post("/assignments/1/questions")
+        self.assertEqual(response.status_code, 500)
+        self.assertIsNone(ASSIGNMENTS[0]["submission"]["ai_questions"])
+
+    def test_needs_a_submission(self, write_questions):
+        response = app.test_client().post("/assignments/2/questions")
+        self.assertEqual(response.status_code, 404)
+        write_questions.assert_not_called()

@@ -1,15 +1,16 @@
 {% extends "layout.html" %}
 {% block title %}{{ assignment.title }} – Reflector{% endblock %}
 {% block body %}
-<h1>{{ assignment.title }}</h1>
-<p class="course">{{ assignment.course }}</p>
-<p class="task">{{ assignment.task }}</p>
+{% include "assignment_header.html" %}
 <form method="post" action="/assignments/{{ assignment.id }}/submit">
   <div class="label-row">
     <label for="text">Your answer</label>
-    <a class="button button-secondary button-small" href="?sample_answer">Sample answer</a>
+    <a class="button button-secondary button-small" href="/assignments/{{ assignment.id }}?sample_answer">Sample answer</a>
   </div>
   <textarea id="text" name="text" rows="12" required>{{ text }}</textarea>
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
   <div class="buttons">
     <button class="button" type="submit">Submit</button>
     <a class="button button-secondary" href="/">Cancel</a>

@@ -25,6 +25,10 @@
   --color-warning-text: oklch(47.6% 0.114 61.907); /* yellow-800 */
   --color-success-background: oklch(96.2% 0.044 156.743); /* green-100 */
   --color-success-text: oklch(44.8% 0.119 151.328); /* green-800 */
+
+  --color-sent-background: oklch(88.2% 0.059 254.128); /* blue-200 */
+  --color-received-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+  --color-avatar-background: oklch(86.9% 0.022 252.894); /* slate-300 */
 }
 
 body {
@@ -149,6 +153,11 @@ textarea:focus {
   outline: none;
 }
 
+.error {
+  margin: 8px 0 0;
+  color: var(--color-danger-text);
+}
+
 .buttons {
   display: flex;
   gap: 16px;
@@ -215,4 +224,129 @@ textarea:focus {
 .tag-grade-pending {
   background: var(--color-success-background);
   color: var(--color-success-text);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 32px;
+}
+
+.thread + .buttons {
+  margin-top: 32px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.message-sent {
+  align-items: flex-end;
+  padding-right: 8px; /* room for the bubble's tail */
+}
+
+.bubble {
+  position: relative;
+  box-sizing: border-box;
+  width: 720px;
+  max-width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  line-height: 24px;
+}
+
+.message-sent .bubble {
+  background: var(--color-sent-background);
+}
+
+.message-received .bubble {
+  max-width: calc(100% - 44px);
+  margin-left: 44px; /* puts the tail above the avatar */
+  background: var(--color-received-background);
+}
+
+.sender {
+  margin: 0 0 4px;
+  color: var(--color-title-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.bubble-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.dots {
+  display: inline-block; /* one box around the three dots, for the clip-path animation */
+}
+
+/* An empty box whose colored side border and transparent top border meet in a diagonal, leaving a triangle */
+.tail {
+  position: absolute;
+  bottom: 0;
+  border-top: 16px solid transparent;
+}
+
+.message-sent .tail {
+  right: -8px;
+  border-left: 16px solid var(--color-sent-background);
+}
+
+.message-received .tail {
+  left: -8px;
+  border-right: 16px solid var(--color-received-background);
+}
+
+.avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-avatar-background);
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Hides the dots from the right; steps() turns the slide into whole dots. */
+@keyframes dots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Only a new thread animates. Once the questions are saved, return visits show the thread without animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .thread-new .pop-in {
+    /* backwards keeps an element at the 0% frame, hidden, while it waits for its delay */
+    animation: pop-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  /* The AI's bubble and avatar come in after the student's message, like a reply. */
+  .thread-new .message-received > .pop-in {
+    animation-delay: 0.6s;
+  }
+
+  /* No dots, then one, two and three, then over again. */
+  .dots {
+    animation: dots 1.6s steps(4, jump-none) infinite;
+  }
 }
