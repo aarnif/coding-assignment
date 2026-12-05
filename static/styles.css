@@ -6,6 +6,18 @@
   --color-page-background: #fff; /* white */
   --color-stripe-background: oklch(96.8% 0.007 247.896); /* slate-100 */
   --color-hover-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+  --color-field-background: oklch(96.8% 0.007 247.896); /* slate-100 */
+  --color-field-border: oklch(86.9% 0.022 252.894); /* slate-300 */
+  --color-field-focus-border: oklch(54.6% 0.245 262.881); /* blue-600 */
+
+  --color-primary-background: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-primary-hover-background: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --color-primary-shadow: oklch(28.2% 0.091 267.935); /* blue-950 */
+  --color-primary-text: oklch(98.4% 0.003 247.858); /* slate-50 */
+  --color-secondary-background: oklch(96.8% 0.007 247.896); /* slate-100 */
+  --color-secondary-hover-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+  --color-secondary-shadow: oklch(12.9% 0.042 264.695); /* slate-950 */
+  --color-secondary-text: oklch(20.8% 0.042 265.755); /* slate-900 */
 
   --color-danger-background: oklch(93.6% 0.032 17.717); /* red-100 */
   --color-danger-text: oklch(44.4% 0.177 26.899); /* red-800 */
@@ -13,6 +25,10 @@
   --color-warning-text: oklch(47.6% 0.114 61.907); /* yellow-800 */
   --color-success-background: oklch(96.2% 0.044 156.743); /* green-100 */
   --color-success-text: oklch(44.8% 0.119 151.328); /* green-800 */
+
+  --color-sent-background: oklch(88.2% 0.059 254.128); /* blue-200 */
+  --color-received-background: oklch(92.9% 0.013 255.508); /* slate-200 */
+  --color-avatar-background: oklch(86.9% 0.022 252.894); /* slate-300 */
 }
 
 body {
@@ -22,11 +38,11 @@ body {
   font-family: "Inter", sans-serif;
 }
 
+/* A set width, because in the chat page's flex column auto margins would otherwise shrink these to fit their content */
 header,
 main {
-  max-width: 1000px;
+  width: min(1000px, 100% - 32px);
   margin: 0 auto;
-  padding: 0 16px;
 }
 
 .logo {
@@ -98,6 +114,95 @@ h1 {
   white-space: pre-line;
 }
 
+form {
+  margin-top: 8px; /* the Auto fill button is 16px taller than the label, so the label still starts 24px below the task */
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+label {
+  color: var(--color-title-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid var(--color-field-border);
+  border-radius: 10px;
+  background: var(--color-field-background);
+  color: inherit;
+  font: inherit;
+  line-height: 24px;
+  resize: vertical;
+  transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+textarea:focus {
+  border-color: var(--color-field-focus-border);
+  outline: none;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--color-danger-text);
+}
+
+.buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.button {
+  padding: 12px 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-primary-background);
+  box-shadow: 3px 3px 0 var(--color-primary-shadow);
+  color: var(--color-primary-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 24px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.button:hover {
+  background: var(--color-primary-hover-background);
+}
+
+.button:active {
+  box-shadow: none;
+  translate: 3px 3px;
+}
+
+.button-secondary {
+  background: var(--color-secondary-background);
+  box-shadow: 3px 3px 0 var(--color-secondary-shadow);
+  color: var(--color-secondary-text);
+}
+
+.button-secondary:hover {
+  background: var(--color-secondary-hover-background);
+}
+
+.button-small {
+  padding: 6px 16px;
+  font-size: 14px;
+}
+
 .tag {
   padding: 4px 12px;
   border-radius: 16px;
@@ -116,7 +221,176 @@ h1 {
   color: var(--color-warning-text);
 }
 
-.tag-grade-pending {
+.tag-waiting-for-review {
   background: var(--color-success-background);
   color: var(--color-success-text);
+}
+
+/* On the chat page, the page fits the window and only the thread scrolls. */
+body:has(.thread) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+body:has(.thread) main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%; /* spans the window, so the thread's scroll bar sits at the window's right edge */
+  min-height: 0; /* lets main, and the thread in it, shrink to fit the window */
+}
+
+/* The side padding keeps the content in the header's 1000px column. On the thread it sits inside the scroll area,
+   so the messages stay in the column while the scroll bar is at the window's edge. */
+body:has(.thread) main > * {
+  padding-inline: max(16px, (100% - 1000px) / 2);
+}
+
+/* column-reverse makes the thread start scrolled to the bottom, at the latest message, and stay there when Thinking…
+   turns into a question. With all messages in one child (.messages), their order stays the same. */
+.thread {
+  display: flex;
+  flex-direction: column-reverse;
+  min-height: 160px; /* in a short window the whole page scrolls instead of squeezing the thread */
+  margin-top: 32px;
+  overflow-y: auto;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.answer-form {
+  margin-top: 32px;
+  padding-bottom: 32px; /* the chat page ends at the window's bottom edge, so the buttons need space below them */
+}
+
+.answer-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The answer box only works while a question is waiting for its answer. */
+.answer-form fieldset:disabled textarea,
+.answer-form fieldset:disabled button {
+  opacity: 0.5;
+  pointer-events: none; /* no hover or press effect on something that can't be used */
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.message-sent {
+  align-items: flex-end;
+  padding-right: 8px; /* room for the bubble's tail */
+}
+
+.bubble {
+  position: relative;
+  box-sizing: border-box;
+  width: 720px;
+  max-width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  line-height: 24px;
+}
+
+.message-sent .bubble {
+  background: var(--color-sent-background);
+}
+
+.message-received .bubble {
+  max-width: calc(100% - 44px);
+  margin-left: 44px; /* puts the tail above the avatar */
+  background: var(--color-received-background);
+}
+
+.sender {
+  margin: 0 0 4px;
+  color: var(--color-title-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.bubble-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.dots {
+  display: inline-block; /* one box around the three dots, for the clip-path animation */
+}
+
+/* An empty box whose colored side border and transparent top border meet in a diagonal, leaving a triangle */
+.tail {
+  position: absolute;
+  bottom: 0;
+  border-top: 16px solid transparent;
+}
+
+.message-sent .tail {
+  right: -8px;
+  border-left: 16px solid var(--color-sent-background);
+}
+
+.message-received .tail {
+  left: -8px;
+  border-right: 16px solid var(--color-received-background);
+}
+
+.avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-avatar-background);
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Hides the dots from the right; steps() turns the slide into whole dots. */
+@keyframes dots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Only new messages animate: a new thread, or an answer and the bot's reply. Return visits show the thread without animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .message-new .pop-in {
+    /* backwards keeps an element at the 0% frame, hidden, while it waits for its delay */
+    animation: pop-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  /* The bot's bubble and avatar come in after the student's message, like a reply. */
+  .message-new.message-received > .pop-in {
+    animation-delay: 0.6s;
+  }
+
+  /* No dots, then one, two and three, then over again. */
+  .dots {
+    animation: dots 1.6s steps(4, jump-none) infinite;
+  }
 }
