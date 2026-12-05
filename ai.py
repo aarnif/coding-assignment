@@ -45,5 +45,7 @@ def write_questions(task, submission):
             response_format={"type": "json_schema", "json_schema": {
                 "name": "questions", "schema": QUESTIONS_SCHEMA}},
             reasoning_effort=os.getenv("REASONING_EFFORT"),
+            timeout_ms=60_000,
+            retries=None,  # the client would otherwise retry for up to an hour
         )
     return parse_questions(response.choices[0].message.content)
