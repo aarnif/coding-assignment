@@ -112,19 +112,19 @@ class AnswersTest(unittest.TestCase):
     def test_asks_the_questions_one_at_a_time(self):
         client = app.test_client()
         response = client.post("/assignments/1/answers", data={"answer": " First answer "})
-        self.assertEqual(response.headers["Location"], "/assignments/1?answered#answer")
+        self.assertEqual(response.get_json(), {"answer": "First answer", "reply": "2. Second question?", "answering": True})
         self.assertEqual(ASSIGNMENTS[0]["submission"]["answers"], ["First answer"])
-        html = client.get("/assignments/1?answered").get_data(as_text=True)
+        html = client.get("/assignments/1").get_data(as_text=True)
         self.assertIn("2. Second question?", html)
         self.assertNotIn("Third question?", html)
-        # Only the new answer and the next question pop in, and only right after sending.
-        self.assertEqual(html.count("message-new"), 2)
-        self.assertNotIn("message-new", client.get("/assignments/1").get_data(as_text=True))
+        # A return visit shows the thread without animation.
+        self.assertNotIn("message-new", html)
 
     def test_third_answer_ends_the_conversation(self):
         client = app.test_client()
         for answer in ["First", "Second", "Third"]:
-            client.post("/assignments/1/answers", data={"answer": answer})
+            response = client.post("/assignments/1/answers", data={"answer": answer})
+        self.assertEqual(response.get_json(), {"answer": "Third", "reply": CLOSING_MESSAGE, "answering": False})
         html = client.get("/assignments/1").get_data(as_text=True)
         self.assertIn(str(escape(CLOSING_MESSAGE)), html)
         self.assertIn("<fieldset disabled>", html)
@@ -132,13 +132,15 @@ class AnswersTest(unittest.TestCase):
 
     def test_refuses_empty_answer(self):
         response = app.test_client().post("/assignments/1/answers", data={"answer": "   "})
-        self.assertIn('class="error"', response.get_data(as_text=True))
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(ASSIGNMENTS[0]["submission"]["answers"], [])
 
     def test_ignores_answers_while_no_question_waits(self):
         client = app.test_client()
         with patch.dict(ASSIGNMENTS[0]["submission"], ai_questions=None):
-            client.post("/assignments/1/answers", data={"answer": "Too early"})
+            response = client.post("/assignments/1/answers", data={"answer": "Too early"})
+            self.assertEqual(response.status_code, 409)
         for answer in ["First", "Second", "Third", "Too late"]:
-            client.post("/assignments/1/answers", data={"answer": answer})
+            response = client.post("/assignments/1/answers", data={"answer": answer})
+        self.assertEqual(response.status_code, 409)
         self.assertEqual(ASSIGNMENTS[0]["submission"]["answers"], ["First", "Second", "Third"])

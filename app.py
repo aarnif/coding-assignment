@@ -36,12 +36,6 @@ def chat_messages(submission):
     return messages + [("bot", CLOSING_MESSAGE)]
 
 
-def chat_page(assignment, answered=False, error=None):
-    submission = assignment["submission"]
-    return render_template("chat.html", assignment=assignment, messages=chat_messages(submission),
-                           answering=waiting_for_answer(submission), answered=answered, error=error)
-
-
 def find_assignment(assignment_id):
     for assignment in ASSIGNMENTS:
         if assignment["id"] == assignment_id:
@@ -57,10 +51,12 @@ def index():
 @app.route("/assignments/<int:assignment_id>")
 def assignment_page(assignment_id):
     assignment = find_assignment(assignment_id)
-    if assignment["submission"]["text"] is None:
+    submission = assignment["submission"]
+    if submission["text"] is None:
         text = assignment["sample_answer"] if "sample_answer" in request.args else ""
         return render_template("assignment.html", assignment=assignment, text=text)
-    return chat_page(assignment, answered="answered" in request.args)
+    return render_template("chat.html", assignment=assignment, messages=chat_messages(submission),
+                           answering=waiting_for_answer(submission))
 
 
 @app.post("/assignments/<int:assignment_id>/submit")
@@ -99,10 +95,11 @@ def save_answer(assignment_id):
     assignment = find_assignment(assignment_id)
     submission = assignment["submission"]
     if not waiting_for_answer(submission):
-        return redirect(f"/assignments/{assignment_id}")
+        return {"error": "No question is waiting for an answer. Reload the page."}, 409
     text = request.form.get("answer", "").strip()
     if not text:
-        return chat_page(assignment, error="Write your answer before sending.")
+        return {"error": "Write your answer before sending."}, 400
     submission["answers"].append(text)
-    # ?answered makes the new messages pop in, and #answer scrolls down to them.
-    return redirect(f"/assignments/{assignment_id}?answered#answer")
+    # The thread now ends with the bot's reply: the next question or the closing message.
+    reply = chat_messages(submission)[-1][1]
+    return {"answer": text, "reply": reply, "answering": waiting_for_answer(submission)}
