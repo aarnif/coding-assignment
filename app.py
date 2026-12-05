@@ -87,7 +87,7 @@ def prepare_questions(assignment_id):
         if submission["ai_questions"] is None:
             submission["ai_questions"] = questions
     # The questions are asked one at a time, so the page only gets the first.
-    return {"question": submission["ai_questions"][0]}
+    return {"question": submission["ai_questions"][0]}  # pylint: disable=unsubscriptable-object
 
 
 @app.post("/assignments/<int:assignment_id>/answers")
