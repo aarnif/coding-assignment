@@ -1,4 +1,11 @@
-DROP TABLE IF EXISTS submissions, assignments;
+DROP TABLE IF EXISTS submissions, assignments, users;
+
+CREATE TABLE users (
+    id integer PRIMARY KEY,
+    username text NOT NULL UNIQUE,
+    password_hash text NOT NULL,
+    is_teacher boolean NOT NULL
+);
 
 CREATE TABLE assignments (
     id integer PRIMARY KEY,
