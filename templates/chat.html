@@ -39,7 +39,7 @@
   <div class="messages" aria-live="polite">
     {% for sender, text in messages %}
     {# A new thread pops in whole. Later messages come from answers.js, which pops them in. #}
-    {{ message(sender, text, new=assignment.submission.ai_questions is none) }}
+    {{ message(sender, text, new=assignment.ai_questions is none) }}
     {% endfor %}
   </div>
 </section>
