@@ -10,9 +10,8 @@ from data import ASSIGNMENTS
 db = SQLAlchemy()
 
 
-@click.command("init-db")
-def init_db_command():
-    """Create the tables and add the assignments. Deletes any saved submissions."""
+def init_db():
+    """Run schema.sql and insert the assignments from data.py."""
     with current_app.open_resource("schema.sql", "r") as file:
         db.session.execute(text(file.read()))
     db.session.execute(
@@ -21,4 +20,10 @@ def init_db_command():
         ASSIGNMENTS,
     )
     db.session.commit()
+
+
+@click.command("init-db")
+def init_db_command():
+    """Create the tables and add the assignments. Deletes any saved submissions."""
+    init_db()
     click.echo("Created the tables and added the assignments.")
