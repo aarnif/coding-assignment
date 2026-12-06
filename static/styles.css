@@ -45,6 +45,12 @@ main {
   margin: 0 auto;
 }
 
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .logo {
   display: inline-block;
   margin: 0.83em 0;
@@ -53,6 +59,19 @@ main {
   font-size: 24px;
   font-weight: 900;
   text-decoration: none;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0; /* forms elsewhere get a top margin */
+  font-size: 14px;
+}
+
+.user strong {
+  color: var(--color-title-text);
+  font-weight: 600;
 }
 
 h1 {
@@ -134,7 +153,8 @@ label {
   text-transform: uppercase;
 }
 
-textarea {
+textarea,
+input {
   box-sizing: border-box;
   width: 100%;
   padding: 14px 18px;
@@ -148,9 +168,25 @@ textarea {
   transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-textarea:focus {
+textarea:focus,
+input:focus {
   border-color: var(--color-field-focus-border);
   outline: none;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100%);
+  margin-top: 24px;
+}
+
+.login-form label {
+  margin-bottom: 8px;
+}
+
+.login-form input + label {
+  margin-top: 16px;
 }
 
 .error {

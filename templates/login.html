@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block title %}Log in – Reflector{% endblock %}
+{% block body %}
+<h1>Log in</h1>
+<form class="login-form" method="post" action="/login">
+  <label for="username">Username</label>
+  <input id="username" name="username" value="{{ username }}" autocomplete="username" required>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+  <div class="buttons">
+    <button class="button" type="submit">Log in</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,8 +1,10 @@
 import os
 
-from flask import Flask, abort, redirect, render_template, request
+from flask import Flask, abort, redirect, render_template, request, session
+from werkzeug.security import check_password_hash
 
 import assignments
+import users
 from ai import write_questions
 from db import db, init_db_command
 
@@ -11,6 +13,8 @@ CLOSING_MESSAGE = "Thanks! Your work and answers are now waiting for your teache
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL")
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 db.init_app(app)
 app.cli.add_command(init_db_command)
 
@@ -46,6 +50,32 @@ def find_assignment(assignment_id):
     if assignment is None:
         abort(404)
     return assignment
+
+
+@app.before_request
+def require_login():
+    """Send visitors who haven't logged in to the login page."""
+    if "username" not in session and request.endpoint not in ("login", "static"):
+        return redirect("/login")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = users.get(username)
+    if user is None or not check_password_hash(user["password_hash"], password):
+        return render_template("login.html", username=username, error="Wrong username or password.")
+    session["username"] = user["username"]
+    return redirect("/")
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
 
 
 @app.route("/")

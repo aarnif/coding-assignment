@@ -22,6 +22,13 @@ def saved(assignment_id=1):
         return assignments.get(assignment_id)
 
 
+def logged_in_client(username="student"):
+    """Return a test client logged in as the test student, or as the given test user."""
+    client = app.test_client()
+    client.post("/login", data={"username": username, "password": "password"})
+    return client
+
+
 class DatabaseTest(unittest.TestCase):
     """Starts every test with the assignments and no submissions, as after flask init-db."""
 
@@ -30,9 +37,38 @@ class DatabaseTest(unittest.TestCase):
             init_db()
 
 
+class LoginTest(DatabaseTest):
+    def test_pages_need_a_login(self):
+        client = app.test_client()
+        self.assertEqual(client.get("/").headers["Location"], "/login")
+        response = client.post("/assignments/1/submit", data={"text": "My essay"})
+        self.assertEqual(response.headers["Location"], "/login")
+        self.assertIsNone(saved()["text"])
+        self.assertEqual(client.get("/login").status_code, 200)
+        with client.get("/static/styles.css") as response:
+            self.assertEqual(response.status_code, 200)
+
+    def test_logs_in_and_out(self):
+        client = app.test_client()
+        response = client.post("/login", data={"username": "teacher", "password": "password"})
+        self.assertEqual(response.headers["Location"], "/")
+        self.assertIn("SameSite=Lax", response.headers["Set-Cookie"])
+        self.assertIn("Logged in as <strong>teacher</strong>", client.get("/").get_data(as_text=True))
+        self.assertEqual(client.post("/logout").headers["Location"], "/login")
+        self.assertEqual(client.get("/").headers["Location"], "/login")
+
+    def test_refuses_a_wrong_username_or_password(self):
+        client = app.test_client()
+        for username, password in [("student", "wrong"), ("nobody", "password")]:
+            response = client.post("/login", data={"username": username, "password": password})
+            self.assertIn("Wrong username or password.", response.get_data(as_text=True))
+            self.assertIn(f'value="{username}"', response.get_data(as_text=True))
+        self.assertEqual(client.get("/").headers["Location"], "/login")
+
+
 class HomeTest(DatabaseTest):
     def test_lists_every_assignment_with_a_link(self):
-        html = app.test_client().get("/").get_data(as_text=True)
+        html = logged_in_client().get("/").get_data(as_text=True)
         for assignment in ASSIGNMENTS:
             self.assertIn(assignment["title"], html)
             self.assertIn(f'href="/assignments/{assignment["id"]}"', html)
@@ -45,24 +81,25 @@ class HomeTest(DatabaseTest):
 
 class AssignmentPageTest(DatabaseTest):
     def test_shows_the_title_and_task(self):
+        client = logged_in_client()
         for assignment in ASSIGNMENTS:
-            html = app.test_client().get(f"/assignments/{assignment['id']}").get_data(as_text=True)
+            html = client.get(f"/assignments/{assignment['id']}").get_data(as_text=True)
             self.assertIn(f"<h1>{assignment['title']}</h1>", html)
             self.assertIn(assignment["task"], html)
 
     def test_shows_the_submission_form(self):
-        html = app.test_client().get("/assignments/1").get_data(as_text=True)
+        html = logged_in_client().get("/assignments/1").get_data(as_text=True)
         self.assertIn('action="/assignments/1/submit"', html)
         self.assertIn('name="text"', html)
 
     def test_sample_link_fills_in_the_answer(self):
         sample = str(escape(ASSIGNMENTS[0]["sample_answer"]))
-        client = app.test_client()
+        client = logged_in_client()
         self.assertNotIn(sample, client.get("/assignments/1").get_data(as_text=True))
         self.assertIn(sample, client.get("/assignments/1?sample_answer").get_data(as_text=True))
 
     def test_unknown_assignment_is_not_found(self):
-        self.assertEqual(app.test_client().get("/assignments/999").status_code, 404)
+        self.assertEqual(logged_in_client().get("/assignments/999").status_code, 404)
 
 
 QUESTIONS = ["First question?", "Second question?", "Third question?"]
@@ -72,7 +109,7 @@ QUESTIONS = ["First question?", "Second question?", "Third question?"]
 @patch("app.write_questions", return_value=QUESTIONS)
 class SubmitTest(DatabaseTest):
     def test_saves_the_text_and_shows_the_chat(self, write_questions):
-        client = app.test_client()
+        client = logged_in_client()
         response = client.post("/assignments/1/submit", data={"text": " My essay "})
         self.assertEqual(response.headers["Location"], "/assignments/1")
         self.assertEqual(saved()["text"], "My essay")
@@ -84,12 +121,12 @@ class SubmitTest(DatabaseTest):
         self.assertIn("<fieldset disabled>", html)
 
     def test_refuses_empty_text(self, _write_questions):
-        response = app.test_client().post("/assignments/1/submit", data={"text": "   "})
+        response = logged_in_client().post("/assignments/1/submit", data={"text": "   "})
         self.assertIn('class="error"', response.get_data(as_text=True))
         self.assertIsNone(saved()["text"])
 
     def test_second_submission_changes_nothing(self, _write_questions):
-        client = app.test_client()
+        client = logged_in_client()
         client.post("/assignments/1/submit", data={"text": "First"})
         client.post("/assignments/1/submit", data={"text": "Second"})
         with app.app_context():
@@ -105,7 +142,7 @@ class QuestionsTest(DatabaseTest):
             assignments.save_submission(1, "My essay")
 
     def test_writes_the_questions_once(self, write_questions):
-        client = app.test_client()
+        client = logged_in_client()
         for _ in range(2):
             response = client.post("/assignments/1/questions")
             self.assertEqual(response.get_json(), {"question": QUESTIONS[0]})
@@ -125,12 +162,12 @@ class QuestionsTest(DatabaseTest):
     def test_model_failure_saves_nothing(self, write_questions):
         write_questions.side_effect = OSError("timed out")
         with self.assertLogs(app.logger, "ERROR"):
-            response = app.test_client().post("/assignments/1/questions")
+            response = logged_in_client().post("/assignments/1/questions")
         self.assertEqual(response.status_code, 500)
         self.assertIsNone(saved()["ai_questions"])
 
     def test_needs_a_submission(self, write_questions):
-        response = app.test_client().post("/assignments/2/questions")
+        response = logged_in_client().post("/assignments/2/questions")
         self.assertEqual(response.status_code, 404)
         write_questions.assert_not_called()
 
@@ -143,7 +180,7 @@ class AnswersTest(DatabaseTest):
             assignments.save_questions(1, QUESTIONS)
 
     def test_asks_the_questions_one_at_a_time(self):
-        client = app.test_client()
+        client = logged_in_client()
         response = client.post("/assignments/1/answers", data={"answer": " First answer "})
         self.assertEqual(response.get_json(), {"answer": "First answer", "reply": "2. Second question?", "answering": True})
         self.assertEqual(saved()["answers"], ["First answer"])
@@ -154,7 +191,7 @@ class AnswersTest(DatabaseTest):
         self.assertNotIn("message-new", html)
 
     def test_third_answer_ends_the_conversation(self):
-        client = app.test_client()
+        client = logged_in_client()
         for answer in ["First", "Second", "Third"]:
             response = client.post("/assignments/1/answers", data={"answer": answer})
         self.assertEqual(response.get_json(), {"answer": "Third", "reply": CLOSING_MESSAGE, "answering": False})
@@ -164,12 +201,12 @@ class AnswersTest(DatabaseTest):
         self.assertIn("Waiting for review", client.get("/").get_data(as_text=True))
 
     def test_refuses_empty_answer(self):
-        response = app.test_client().post("/assignments/1/answers", data={"answer": "   "})
+        response = logged_in_client().post("/assignments/1/answers", data={"answer": "   "})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(saved()["answers"], [])
 
     def test_ignores_answers_while_no_question_waits(self):
-        client = app.test_client()
+        client = logged_in_client()
         with app.app_context():
             assignments.save_submission(2, "Essay without questions")
         response = client.post("/assignments/2/answers", data={"answer": "Too early"})
