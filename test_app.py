@@ -83,12 +83,12 @@ class SubmitTest(DatabaseTest):
         self.assertIn("message-new", html)
         self.assertIn("<fieldset disabled>", html)
 
-    def test_refuses_empty_text(self, write_questions):
+    def test_refuses_empty_text(self, _write_questions):
         response = app.test_client().post("/assignments/1/submit", data={"text": "   "})
         self.assertIn('class="error"', response.get_data(as_text=True))
         self.assertIsNone(saved()["text"])
 
-    def test_second_submission_changes_nothing(self, write_questions):
+    def test_second_submission_changes_nothing(self, _write_questions):
         client = app.test_client()
         client.post("/assignments/1/submit", data={"text": "First"})
         client.post("/assignments/1/submit", data={"text": "Second"})
@@ -116,7 +116,7 @@ class QuestionsTest(DatabaseTest):
         self.assertNotIn(QUESTIONS[1], html)
         self.assertNotIn("message-new", html)
 
-    def test_keeps_the_questions_saved_first(self, write_questions):
+    def test_keeps_the_questions_saved_first(self, _write_questions):
         with app.app_context():
             assignments.save_questions(1, QUESTIONS)
             # like a second tab whose model finished later
