@@ -1,4 +1,9 @@
-"""Mock assignment data for Reflector."""
+"""Mock user and assignment data for Reflector."""
+
+USERS = [
+    {"id": 1, "username": "student", "password": "password", "is_teacher": False},
+    {"id": 2, "username": "teacher", "password": "password", "is_teacher": True},
+]
 
 ASSIGNMENTS = [
     {

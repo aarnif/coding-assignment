@@ -11,6 +11,14 @@
     <div class="tail"></div>
   </div>
 </div>
+{% elif sender == "teacher" %}
+<div class="message message-received message-teacher">
+  <div class="bubble">
+    <p class="sender">Teacher</p>
+    <p class="bubble-text">{{ text }}</p>
+    <div class="tail"></div>
+  </div>
+</div>
 {% else %}
 <div class="message message-received{% if new %} message-new{% endif %}">
   <div class="bubble pop-in">
@@ -43,6 +51,23 @@
     {% endfor %}
   </div>
 </section>
+{% if session.is_teacher %}
+<form class="answer-form" method="post" action="/assignments/{{ assignment.id }}/review">
+  <fieldset{% if not reviewing %} disabled{% endif %}>
+    <div class="label-row">
+      <label for="review">Your review</label>
+    </div>
+    <textarea id="review" name="review" rows="4" required></textarea>
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <div class="buttons">
+      <button class="button" type="submit">Send review</button>
+      <a class="button button-secondary" href="/">Back to reviews</a>
+    </div>
+  </fieldset>
+</form>
+{% else %}
 <form class="answer-form" method="post" action="/assignments/{{ assignment.id }}/answers">
   <fieldset{% if not answering %} disabled{% endif %}>
     <div class="label-row">
@@ -60,4 +85,5 @@
 <template id="student-message">{{ message("student", "") }}</template>
 <template id="bot-message">{{ message("bot", "") }}</template>
 <script type="module" src="{{ url_for('static', filename='answers.js') }}"></script>
+{% endif %}
 {% endblock %}
