@@ -14,6 +14,15 @@ Generative AI can produce a polished essay, so a finished text alone no longer s
 - The teacher sees a list of the students' finished submissions on the home page. A submission is finished when all three questions are answered.
 - The teacher can read the submission, the questions and the answers in the chat, and send a review.
 
+## Screenshots
+
+- [Login page](docs/screenshots/login.png)
+- [Student's home page](docs/screenshots/student-home.png)
+- [Submission form](docs/screenshots/submission-form.png)
+- [Questions and answers](docs/screenshots/student-chat.png)
+- [Teacher's home page](docs/screenshots/teacher-home.png)
+- [Teacher's review](docs/screenshots/teacher-review.png)
+
 ## Demo
 
 The app runs at [https://reflector-ib4a.onrender.com](https://reflector-ib4a.onrender.com/).
