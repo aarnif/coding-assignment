@@ -69,6 +69,7 @@ def login():
     if user is None or not check_password_hash(user["password_hash"], password):
         return render_template("login.html", username=username, error="Wrong username or password.")
     session["username"] = user["username"]
+    session["is_teacher"] = user["is_teacher"]
     return redirect("/")
 
 
@@ -80,7 +81,9 @@ def logout():
 
 @app.route("/")
 def index():
-    return render_template("index.html", assignments=assignments.get_all(), status=status)
+    if session["is_teacher"]:
+        return render_template("index.html", heading="Reviews", assignments=assignments.get_finished(), status=status)
+    return render_template("index.html", heading="Assignments", assignments=assignments.get_all(), status=status)
 
 
 @app.route("/assignments/<int:assignment_id>")
@@ -95,6 +98,8 @@ def assignment_page(assignment_id):
 
 @app.post("/assignments/<int:assignment_id>/submit")
 def submit(assignment_id):
+    if session["is_teacher"]:
+        abort(403)
     assignment = find_assignment(assignment_id)
     # Only the first submission counts. Otherwise a student could read the questions,
     # then submit a rewritten text from another tab or with the back button.
@@ -110,6 +115,8 @@ def submit(assignment_id):
 
 @app.post("/assignments/<int:assignment_id>/questions")
 def prepare_questions(assignment_id):
+    if session["is_teacher"]:
+        abort(403)
     assignment = find_assignment(assignment_id)
     if assignment["text"] is None:
         abort(404)
@@ -124,6 +131,8 @@ def prepare_questions(assignment_id):
 
 @app.post("/assignments/<int:assignment_id>/answers")
 def save_answer(assignment_id):
+    if session["is_teacher"]:
+        abort(403)
     find_assignment(assignment_id)
     text = request.form.get("answer", "").strip()
     if not text:

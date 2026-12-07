@@ -43,6 +43,13 @@
     {% endfor %}
   </div>
 </section>
+{% if session.is_teacher %}
+<div class="answer-form">
+  <div class="buttons">
+    <a class="button button-secondary" href="/">Back to reviews</a>
+  </div>
+</div>
+{% else %}
 <form class="answer-form" method="post" action="/assignments/{{ assignment.id }}/answers">
   <fieldset{% if not answering %} disabled{% endif %}>
     <div class="label-row">
@@ -60,4 +67,5 @@
 <template id="student-message">{{ message("student", "") }}</template>
 <template id="bot-message">{{ message("bot", "") }}</template>
 <script type="module" src="{{ url_for('static', filename='answers.js') }}"></script>
+{% endif %}
 {% endblock %}

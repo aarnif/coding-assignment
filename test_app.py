@@ -69,6 +69,7 @@ class LoginTest(DatabaseTest):
 class HomeTest(DatabaseTest):
     def test_lists_every_assignment_with_a_link(self):
         html = logged_in_client().get("/").get_data(as_text=True)
+        self.assertIn("<h1>Assignments</h1>", html)
         for assignment in ASSIGNMENTS:
             self.assertIn(assignment["title"], html)
             self.assertIn(f'href="/assignments/{assignment["id"]}"', html)
@@ -215,3 +216,44 @@ class AnswersTest(DatabaseTest):
             response = client.post("/assignments/1/answers", data={"answer": answer})
         self.assertEqual(response.status_code, 409)
         self.assertEqual(saved()["answers"], ["First", "Second", "Third"])
+
+
+def finish(assignment_id):
+    """Save a submission with all three questions answered."""
+    with app.app_context():
+        assignments.save_submission(assignment_id, "My essay")
+        assignments.save_questions(assignment_id, QUESTIONS)
+        for answer in ["First", "Second", "Third"]:
+            assignments.save_answer(assignment_id, answer)
+
+
+class TeacherTest(DatabaseTest):
+    def test_lists_only_finished_work(self):
+        client = logged_in_client("teacher")
+        self.assertIn("Nothing to review yet.", client.get("/").get_data(as_text=True))
+        finish(1)
+        with app.app_context():
+            assignments.save_submission(2, "Unfinished essay")
+        html = client.get("/").get_data(as_text=True)
+        self.assertIn("<h1>Reviews</h1>", html)
+        self.assertIn(ASSIGNMENTS[0]["title"], html)
+        self.assertNotIn(ASSIGNMENTS[1]["title"], html)
+        self.assertIn("Waiting for review", html)
+
+    def test_cannot_submit_or_answer(self):
+        client = logged_in_client("teacher")
+        with app.app_context():
+            assignments.save_submission(2, "My essay")
+            assignments.save_questions(2, QUESTIONS)
+        self.assertEqual(client.post("/assignments/1/submit", data={"text": "Essay"}).status_code, 403)
+        self.assertEqual(client.post("/assignments/2/questions").status_code, 403)
+        self.assertEqual(client.post("/assignments/2/answers", data={"answer": "Answer"}).status_code, 403)
+        self.assertIsNone(saved(1)["text"])
+        self.assertEqual(saved(2)["answers"], [])
+
+    def test_sees_the_thread_without_the_answer_box(self):
+        finish(1)
+        html = logged_in_client("teacher").get("/assignments/1").get_data(as_text=True)
+        self.assertIn("Third", html)
+        self.assertNotIn('name="answer"', html)
+        self.assertIn("Back to reviews", html)

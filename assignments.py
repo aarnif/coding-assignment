@@ -14,6 +14,15 @@ def get_all():
     )).mappings().all()
 
 
+def get_finished():
+    """Return the assignments whose submission has all three answers, for the teacher to review."""
+    return db.session.execute(text(
+        "SELECT a.id, a.title, a.course, s.text, s.answers"
+        " FROM assignments a JOIN submissions s ON s.assignment_id = a.id"
+        " WHERE cardinality(s.answers) = 3 ORDER BY a.id"
+    )).mappings().all()
+
+
 def get(assignment_id):
     """Return the assignment with its submission, or None if there is no such assignment."""
     return db.session.execute(text(

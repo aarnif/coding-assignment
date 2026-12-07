@@ -262,6 +262,12 @@ input:focus {
   color: var(--color-success-text);
 }
 
+/* For the teacher, work waiting for review is their turn, so it's yellow. */
+.reviews .tag-waiting-for-review {
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+}
+
 /* On the chat page, the page fits the window and only the thread scrolls. */
 body:has(.thread) {
   display: flex;

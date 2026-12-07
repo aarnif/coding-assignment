@@ -1,6 +1,7 @@
 {% extends "layout.html" %} {% block body %}
-<h1>Assignments</h1>
-<ul class="assignments">
+<h1>{{ heading }}</h1>
+{% if assignments %}
+<ul class="assignments{% if session.is_teacher %} reviews{% endif %}">
   {% for assignment in assignments %} {% set label = status(assignment) %}
   <li>
     <a class="assignment" href="/assignments/{{ assignment.id }}">
@@ -13,4 +14,7 @@
   </li>
   {% endfor %}
 </ul>
+{% else %}
+<p>Nothing to review yet.</p>
+{% endif %}
 {% endblock %}
