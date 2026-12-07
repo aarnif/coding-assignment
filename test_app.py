@@ -256,6 +256,8 @@ class TeacherTest(DatabaseTest):
         finish(1)
         html = logged_in_client("teacher").get("/assignments/1").get_data(as_text=True)
         self.assertIn("Third", html)
+        self.assertIn('<p class="sender">Student</p>', html)
+        self.assertNotIn('<p class="sender">You</p>', html)
         self.assertNotIn('name="answer"', html)
         self.assertIn("Back to reviews", html)
 

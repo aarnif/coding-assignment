@@ -6,7 +6,7 @@
 {% if sender == "student" %}
 <div class="message message-sent{% if new %} message-new{% endif %}">
   <div class="bubble pop-in">
-    <p class="sender">You</p>
+    <p class="sender">{{ "Student" if session.is_teacher else "You" }}</p>
     <p class="bubble-text">{{ text }}</p>
     <div class="tail"></div>
   </div>
