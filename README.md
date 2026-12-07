@@ -45,8 +45,8 @@ You need:
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/aarnif/reflector.git
-   cd reflector
+   git clone https://github.com/aarnif/coding-assignment.git
+   cd coding-assignment
    ```
 
 2. Create a virtual environment and install the dependencies:
