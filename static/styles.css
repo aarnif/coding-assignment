@@ -29,6 +29,7 @@
   --color-sent-background: oklch(88.2% 0.059 254.128); /* blue-200 */
   --color-received-background: oklch(92.9% 0.013 255.508); /* slate-200 */
   --color-avatar-background: oklch(86.9% 0.022 252.894); /* slate-300 */
+  --color-teacher-background: oklch(87.1% 0.15 154.449); /* green-300 */
 }
 
 body {
@@ -262,6 +263,11 @@ input:focus {
   color: var(--color-success-text);
 }
 
+.tag-reviewed {
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+}
+
 /* For the teacher, work waiting for review is their turn, so it's yellow. */
 .reviews .tag-waiting-for-review {
   background: var(--color-warning-background);
@@ -386,6 +392,14 @@ body:has(.thread) main > * {
 .message-received .tail {
   left: -8px;
   border-right: 16px solid var(--color-received-background);
+}
+
+.message-teacher .bubble {
+  background: var(--color-teacher-background);
+}
+
+.message-teacher .tail {
+  border-right-color: var(--color-teacher-background);
 }
 
 .avatar {

@@ -24,12 +24,19 @@ def status(assignment):
         return "Not submitted"
     if len(assignment["answers"]) < 3:
         return "Reflection not answered"
-    return "Waiting for review"
+    if assignment["review"] is None:
+        return "Waiting for review"
+    return "Reviewed"
 
 
 def waiting_for_answer(submission):
     """Return True while a question is waiting for the student's answer."""
     return submission["ai_questions"] is not None and len(submission["answers"]) < 3
+
+
+def waiting_for_review(submission):
+    """Return True once all three questions are answered, until the teacher sends a review."""
+    return len(submission["answers"]) == 3 and submission["review"] is None
 
 
 def chat_messages(submission):
@@ -42,7 +49,10 @@ def chat_messages(submission):
         if number > len(submission["answers"]):
             return messages
         messages.append(("student", submission["answers"][number - 1]))
-    return messages + [("bot", CLOSING_MESSAGE)]
+    messages.append(("bot", CLOSING_MESSAGE))
+    if submission["review"] is not None:
+        messages.append(("teacher", submission["review"]))
+    return messages
 
 
 def find_assignment(assignment_id):
@@ -93,7 +103,7 @@ def assignment_page(assignment_id):
         text = assignment["sample_answer"] if "sample_answer" in request.args else ""
         return render_template("assignment.html", assignment=assignment, text=text)
     return render_template("chat.html", assignment=assignment, messages=chat_messages(assignment),
-                           answering=waiting_for_answer(assignment))
+                           answering=waiting_for_answer(assignment), reviewing=waiting_for_review(assignment))
 
 
 @app.post("/assignments/<int:assignment_id>/submit")
@@ -143,3 +153,18 @@ def save_answer(assignment_id):
     # The thread now ends with the bot's reply: the next question or the closing message.
     reply = chat_messages(submission)[-1][1]
     return {"answer": text, "reply": reply, "answering": waiting_for_answer(submission)}
+
+
+@app.post("/assignments/<int:assignment_id>/review")
+def save_review(assignment_id):
+    if not session["is_teacher"]:
+        abort(403)
+    assignment = find_assignment(assignment_id)
+    if assignment["text"] is None:
+        abort(404)
+    text = request.form.get("review", "").strip()
+    if not text:
+        return render_template("chat.html", assignment=assignment, messages=chat_messages(assignment),
+                               reviewing=waiting_for_review(assignment), error="Write your review before sending."), 400
+    assignments.save_review(assignment_id, text)
+    return redirect(f"/assignments/{assignment_id}")

@@ -77,7 +77,8 @@ class HomeTest(DatabaseTest):
     def test_status_follows_the_submission(self):
         self.assertEqual(status({"text": None, "answers": None}), "Not submitted")
         self.assertEqual(status({"text": "essay", "answers": ["a"]}), "Reflection not answered")
-        self.assertEqual(status({"text": "essay", "answers": ["a", "b", "c"]}), "Waiting for review")
+        self.assertEqual(status({"text": "essay", "answers": ["a", "b", "c"], "review": None}), "Waiting for review")
+        self.assertEqual(status({"text": "essay", "answers": ["a", "b", "c"], "review": "Good"}), "Reviewed")
 
 
 class AssignmentPageTest(DatabaseTest):
@@ -257,3 +258,45 @@ class TeacherTest(DatabaseTest):
         self.assertIn("Third", html)
         self.assertNotIn('name="answer"', html)
         self.assertIn("Back to reviews", html)
+
+
+class ReviewTest(DatabaseTest):
+    def setUp(self):
+        super().setUp()
+        finish(1)
+
+    def test_review_shows_in_both_threads(self):
+        teacher = logged_in_client("teacher")
+        response = teacher.post("/assignments/1/review", data={"review": " Nice work! "})
+        self.assertEqual(response.headers["Location"], "/assignments/1")
+        self.assertEqual(saved()["review"], "Nice work!")
+        html = teacher.get("/assignments/1").get_data(as_text=True)
+        self.assertIn("Nice work!", html)
+        self.assertIn("<fieldset disabled>", html)
+        self.assertIn("Reviewed", teacher.get("/").get_data(as_text=True))
+        student = logged_in_client()
+        html = student.get("/assignments/1").get_data(as_text=True)
+        self.assertIn("message-teacher", html)
+        self.assertIn("Nice work!", html)
+        self.assertIn("Reviewed", student.get("/").get_data(as_text=True))
+
+    def test_reviews_only_finished_work_once(self):
+        teacher = logged_in_client("teacher")
+        teacher.post("/assignments/1/review", data={"review": "First"})
+        teacher.post("/assignments/1/review", data={"review": "Second"})
+        self.assertEqual(saved()["review"], "First")
+        with app.app_context():
+            assignments.save_submission(2, "Unfinished essay")
+        teacher.post("/assignments/2/review", data={"review": "Too early"})
+        self.assertIsNone(saved(2)["review"])
+
+    def test_refuses_empty_review(self):
+        response = logged_in_client("teacher").post("/assignments/1/review", data={"review": "   "})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Write your review before sending.", response.get_data(as_text=True))
+        self.assertIsNone(saved()["review"])
+
+    def test_student_cannot_review(self):
+        response = logged_in_client().post("/assignments/1/review", data={"review": "Great"})
+        self.assertEqual(response.status_code, 403)
+        self.assertIsNone(saved()["review"])

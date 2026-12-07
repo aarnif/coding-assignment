@@ -19,5 +19,6 @@ CREATE TABLE submissions (
     assignment_id integer PRIMARY KEY REFERENCES assignments,
     text text NOT NULL,
     ai_questions text[],
-    answers text[] NOT NULL DEFAULT '{}'
+    answers text[] NOT NULL DEFAULT '{}',
+    review text
 );
